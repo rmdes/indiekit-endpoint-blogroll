@@ -2,14 +2,18 @@
 
 An Indiekit plugin that provides a comprehensive blogroll management system with feed aggregation, admin UI, and public API.
 
+The plug-in collects and publishes. It does not add a page to your website: your theme does that, whatever it is built with. See [Show it on your website](#show-it-on-your-website).
+
+The list and its feed addresses are public. Hide private feeds, such as a paid subscription with a personal address.
+
 ## Features
 
 - **Multiple Source Types:** Import blogs from OPML files/URLs, Microsub subscriptions, or add manually
 - **Background Feed Fetching:** Automatically syncs blogs and caches recent items
 - **Microsub Integration:** Mirror your Microsub subscriptions as a blogroll (zero duplication)
 - **Admin UI:** Manage sources, blogs, and view recent activity
+- **Open Data:** Latest posts as JSON Feed and your blogs as OPML, for a website made with any tool
 - **Public JSON API:** Read-only endpoints for frontend integration
-- **OPML Export:** Export your blogroll as OPML (all or by category)
 - **Feed Discovery:** Auto-discover feeds from website URLs
 - **Item Retention:** Automatic cleanup of old items (encourages fresh content discovery)
 
@@ -24,25 +28,26 @@ npm install @rmdes/indiekit-endpoint-blogroll
 Add to your `indiekit.config.js`:
 
 ```javascript
-import BlogrollEndpoint from "@rmdes/indiekit-endpoint-blogroll";
-
 export default {
-  plugins: [
-    new BlogrollEndpoint({
-      mountPath: "/blogrollapi",    // Admin UI and API base path
-      syncInterval: 3600000,         // 1 hour (in milliseconds)
-      maxItemsPerBlog: 50,           // Items to fetch per blog
-      maxItemAge: 7,                 // Days - older items auto-deleted
-      fetchTimeout: 15000            // 15 seconds per feed fetch
-    })
-  ]
+  plugins: ["@rmdes/indiekit-endpoint-blogroll"],
+  "@rmdes/indiekit-endpoint-blogroll": {
+    maxItemAge: 14,
+  },
 };
 ```
+
+| Option | Type | Description |
+| :--- | :--- | :--- |
+| `mountPath` | `string` | Path to the plug-in. _Optional_, defaults to `/blogrollapi`. |
+| `syncInterval` | `number` | Milliseconds between updates. _Optional_, defaults to `3600000` (1 hour). |
+| `maxItemsPerBlog` | `number` | How many posts to read from each feed. _Optional_, defaults to `50`. |
+| `maxItemAge` | `number` | Days to keep a post. _Optional_, defaults to `30`. |
+| `fetchTimeout` | `number` | Milliseconds to wait for a feed to answer. _Optional_, defaults to `15000`. |
 
 ## Requirements
 
 - **Indiekit:** `>=1.0.0-beta.25`
-- **MongoDB:** Required for data storage
+- **Database:** any [database adapter](https://getindiekit.com/api/add-collection) Indiekit offers
 - **Optional:** `@rmdes/indiekit-endpoint-microsub` for Microsub integration
 
 ## Usage
@@ -63,7 +68,114 @@ Navigate to `/blogrollapi` in your Indiekit instance to access:
 3. **Microsub:** Import subscriptions from your Microsub channels
 4. **Manual:** Add individual blog feeds one at a time
 
-### Public API
+## Data
+
+| Address | Format |
+| :--- | :--- |
+| `/blogrollapi/feed.json` | Latest posts as [JSON Feed](https://jsonfeed.org). The blog is the author. `?limit=` sets how many, 50 by default and at most 200. |
+| `/blogrollapi/subscriptions.opml` | The blogs by category, as [OPML](https://opml.org). |
+
+`feed.json` has a summary of each post as `content_text`, not the whole post. It is plain text, as are titles and names: escape them, as the examples below do.
+
+## Show it on your website
+
+Read `feed.json` when your site builds, and rebuild it on a schedule: a new post on a blog you follow does not trigger a build the way your own do. Replace `https://indiekit.example` with the address of your Indiekit server.
+
+### Eleventy
+
+`_data/blogroll.js`:
+
+```js
+export default async function () {
+  const response = await fetch("https://indiekit.example/blogrollapi/feed.json");
+  if (!response.ok) throw new Error(`Blogroll: ${response.status}`);
+  return response.json();
+}
+```
+
+`blogroll.njk`, in your content directory:
+
+```njk
+---
+title: Blogroll
+permalink: /blogroll/
+---
+<ul>
+{% for post in blogroll.items %}
+  <li>
+    <a href="{{ post.url }}">{{ post.title }}</a>, {{ post.authors[0].name }}
+    <p>{{ post.content_text }}</p>
+  </li>
+{% endfor %}
+</ul>
+```
+
+### Hugo
+
+`content/blogroll.md`:
+
+```md
+---
+title: Blogroll
+layout: blogroll
+---
+```
+
+`layouts/_default/blogroll.html`:
+
+```go-html-template
+{{ define "main" }}
+{{ $url := "https://indiekit.example/blogrollapi/feed.json" }}
+{{ with try (resources.GetRemote $url) }}
+  {{ with .Err }}
+    {{ errorf "Blogroll: %s" . }}
+  {{ else with .Value }}
+    {{ $feed := . | transform.Unmarshal (dict "format" "json") }}
+    <ul>
+    {{ range $feed.items }}
+      <li>
+        <a href="{{ .url }}">{{ .title }}</a>, {{ (index .authors 0).name }}
+        <p>{{ .content_text }}</p>
+      </li>
+    {{ end }}
+    </ul>
+  {{ else }}
+    {{ errorf "Blogroll: nothing at %s" $url }}
+  {{ end }}
+{{ end }}
+{{ end }}
+```
+
+Hugo keeps what it downloads: build with `--ignoreCache`, or set `maxAge` for `getresource` under [caches](https://gohugo.io/configuration/caches/).
+
+### Jekyll
+
+Jekyll cannot read an address itself. Download the file before each build:
+
+```sh
+curl -fsS https://indiekit.example/blogrollapi/feed.json -o _data/blogroll.json
+```
+
+`blogroll.html`:
+
+```liquid
+---
+title: Blogroll
+permalink: /blogroll/
+---
+<ul>
+{% for post in site.data.blogroll.items %}
+  <li>
+    <a href="{{ post.url }}">{{ post.title | escape }}</a>, {{ post.authors[0].name | escape }}
+    <p>{{ post.content_text | escape }}</p>
+  </li>
+{% endfor %}
+</ul>
+```
+
+## JSON API
+
+An earlier, plug-in specific API, kept for themes that use it.
 
 All API endpoints return JSON (except OPML export which returns XML).
 
@@ -197,14 +309,7 @@ The plugin includes auto-discovery for finding feeds from website URLs:
 
 ## Item Retention
 
-By default, items older than 7 days are automatically deleted during sync. This encourages discovery of fresh content rather than archiving everything.
-
-**To Change Retention:**
-```javascript
-new BlogrollEndpoint({
-  maxItemAge: 30  // Keep items for 30 days instead
-})
-```
+Posts older than `maxItemAge` days are deleted at each sync, and not fetched again. A blog that has published nothing in that time stays in the list, without posts. Set a larger `maxItemAge` to show quieter blogs.
 
 ## Blog Status
 

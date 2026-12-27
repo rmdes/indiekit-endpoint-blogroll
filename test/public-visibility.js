@@ -4,64 +4,16 @@ import { describe, it } from "node:test";
 import { ObjectId } from "mongodb";
 
 import { apiController } from "../lib/controllers/api.js";
+import { openFormatsController } from "../lib/controllers/open-formats.js";
 import { getBlog } from "../lib/storage/blogs.js";
+import { call as request, createApplication } from "./support/database.js";
 
 /**
  * A hidden or deleted blog, and its items, must never reach a public route
- * (Strix pentest of 2026-10-27, #20). The fake collections below evaluate the
+ * (Strix pentest of 2026-10-27, #20). The in-memory collections evaluate the
  * queries the storage layer builds, so these tests fail if any public path
  * forgets the visibility predicate — not just the one the report named.
  */
-
-// Minimal evaluator for the query operators this plugin uses.
-const get = (doc, path) => path.split(".").reduce((v, k) => v?.[k], doc);
-const same = (a, b) => String(a ?? null) === String(b ?? null);
-const matches = (doc, query) =>
-  Object.entries(query).every(([path, cond]) => {
-    const value = get(doc, path);
-    if (cond && typeof cond === "object" && !(cond instanceof ObjectId)) {
-      if ("$ne" in cond) return !same(value, cond.$ne);
-      if ("$in" in cond) return cond.$in.some((c) => same(value, c));
-      throw new Error(`fake db: unsupported query ${JSON.stringify(cond)}`);
-    }
-    return same(value, cond);
-  });
-
-const cursor = (docs) => ({
-  sort: () => cursor(docs),
-  skip: (n) => cursor(docs.slice(n)),
-  limit: (n) => cursor(docs.slice(0, n)),
-  toArray: async () => docs,
-});
-
-const fakeCollection = (docs, all) => ({
-  find: (q = {}) => cursor(docs.filter((d) => matches(d, q))),
-  findOne: async (q = {}) => docs.find((d) => matches(d, q)) ?? null,
-  countDocuments: async (q = {}) => docs.filter((d) => matches(d, q)).length,
-  aggregate: (pipeline) => {
-    let rows = docs;
-    for (const stage of pipeline) {
-      if (stage.$match) rows = rows.filter((d) => matches(d, stage.$match));
-      else if (stage.$lookup) {
-        const { from, localField, foreignField, as } = stage.$lookup;
-        rows = rows.map((d) => ({
-          ...d,
-          [as]: all[from].filter((f) => same(f[foreignField], d[localField])),
-        }));
-      } else if (stage.$unwind) {
-        const field = stage.$unwind.slice(1);
-        rows = rows.flatMap((d) => d[field].map((v) => ({ ...d, [field]: v })));
-      } else if (stage.$group) {
-        const counts = new Map();
-        for (const d of rows) counts.set(d.category, (counts.get(d.category) || 0) + 1);
-        rows = [...counts].map(([_id, count]) => ({ _id, count }));
-      } else if (!stage.$sort) {
-        throw new Error(`fake db: unsupported stage ${Object.keys(stage)}`);
-      }
-    }
-    return cursor(rows);
-  },
-});
 
 const id = () => new ObjectId();
 const visible = { _id: id(), title: "Visible", category: "c", status: "active", hidden: false };
@@ -95,29 +47,8 @@ const data = {
   ],
 };
 
-const application = {
-  getBlogrollDb: () => ({ collection: (name) => fakeCollection(data[name], data) }),
-  collections: new Map([["microsub_items", fakeCollection(data.microsub_items, data)]]),
-};
-
-const call = async (handler, { params = {}, query = {} } = {}) => {
-  const response = {
-    statusCode: 200,
-    status(code) {
-      this.statusCode = code;
-      return this;
-    },
-    json(body) {
-      this.body = body;
-    },
-    set() {},
-    send(body) {
-      this.body = body;
-    },
-  };
-  await handler({ app: { locals: { application } }, params, query }, response);
-  return response;
-};
+const application = createApplication(data);
+const call = (handler, options) => request(handler, application, options);
 
 const titles = (items) => items.map((i) => i.title).sort();
 const removed = [hidden, deleted, hiddenMicrosub, deletedMicrosub];
@@ -177,11 +108,19 @@ describe("public blog listing, categories and OPML", () => {
     for (const [handler, params] of [
       [apiController.exportOpml, {}],
       [apiController.exportOpmlCategory, { category: "c" }],
+      [openFormatsController.blogs, {}],
     ]) {
       const response = await call(handler, { params });
       assert.match(response.body, /Visible/);
       for (const blog of removed) assert.doesNotMatch(response.body, new RegExp(blog.title));
     }
+  });
+});
+
+describe("public JSON Feed", () => {
+  it("lists only items of visible blogs", async () => {
+    const { body } = await call(openFormatsController.items);
+    assert.deepEqual(titles(JSON.parse(body).items), ["Visible item", "Visible microsub item"]);
   });
 });
 
