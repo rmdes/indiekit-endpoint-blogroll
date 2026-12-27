@@ -143,10 +143,12 @@ Indiekit opens the database after `init()`, so `getBlogrollDb()` is called at ea
 - **lib/controllers/sources.js** - CRUD for sources (OPML/Microsub)
 - **lib/controllers/blogs.js** - CRUD for blogs, manual refresh
 - **lib/controllers/api.js** - Both protected and public API endpoints
+- **lib/controllers/open-formats.js** - Public `/feed.json` and `/subscriptions.opml`
 
-### Storage (MongoDB Operations)
+### Storage
 - **lib/storage/sources.js** - Source CRUD, sync status
 - **lib/storage/blogs.js** - Blog CRUD, upsert for sync, status updates
+- **lib/storage/id.js** - Document identifiers
 - **lib/storage/items.js** - Item CRUD, transparent Microsub integration
 
 ### Sync Engine
@@ -163,17 +165,17 @@ Indiekit opens the database after `init()`, so `getBlogrollDb()` is called at ea
 
 ### Plugin Options
 ```javascript
-new BlogrollEndpoint({
+"@rmdes/indiekit-endpoint-blogroll": {
   mountPath: "/blogrollapi",    // Admin UI and API base path
   syncInterval: 3600000,         // 1 hour (in milliseconds)
   maxItemsPerBlog: 50,           // Items to fetch per blog
-  maxItemAge: 7,                 // Days - older items deleted (encourages discovery)
+  maxItemAge: 30,                // Days - older items deleted (encourages discovery)
   fetchTimeout: 15000            // 15 seconds per feed fetch
-})
+}
 ```
 
 ### Environment/Deployment
-- Requires MongoDB (uses Indiekit's database connection)
+- Requires a database (any Indiekit adapter)
 - Background sync starts 15 seconds after server startup
 - Periodic sync runs at `syncInterval` (default 1 hour)
 
