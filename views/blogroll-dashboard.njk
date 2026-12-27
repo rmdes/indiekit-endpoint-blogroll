@@ -106,6 +106,8 @@
 
   {% call section({ title: __("blogroll.api.title") }) %}
     <ul class="blogroll-api-list">
+      <li><code>GET {{ baseUrl }}/feed.json</code> - {{ __("blogroll.api.items") }} (JSON Feed)</li>
+      <li><code>GET {{ baseUrl }}/subscriptions.opml</code> - {{ __("blogroll.api.blogs") }} (OPML)</li>
       <li><code>GET {{ baseUrl }}/api/blogs</code> - {{ __("blogroll.api.blogs") }}</li>
       <li><code>GET {{ baseUrl }}/api/items</code> - {{ __("blogroll.api.items") }}</li>
       <li><code>GET {{ baseUrl }}/api/categories</code> - {{ __("blogroll.api.categories") }}</li>

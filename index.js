@@ -6,8 +6,8 @@ import { dashboardController } from "./lib/controllers/dashboard.js";
 import { blogsController } from "./lib/controllers/blogs.js";
 import { sourcesController } from "./lib/controllers/sources.js";
 import { apiController } from "./lib/controllers/api.js";
-import { startSync, stopSync } from "./lib/sync/scheduler.js";
-import { waitForReady } from "@rmdes/indiekit-startup-gate";
+import { startSync } from "./lib/sync/scheduler.js";
+import { openFormatsController } from "./lib/controllers/open-formats.js";
 import { BLOGROLL_BLOCKS } from "./lib/blocks.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -127,16 +127,20 @@ export default class BlogrollEndpoint {
     publicRouter.get("/api/opml", apiController.exportOpml);
     publicRouter.get("/api/opml/:category", apiController.exportOpmlCategory);
 
+    // The same data in open formats, for themes and other software
+    publicRouter.get("/feed.json", openFormatsController.items);
+    publicRouter.get("/subscriptions.opml", openFormatsController.blogs);
+
     return publicRouter;
   }
 
   init(Indiekit) {
     Indiekit.addEndpoint(this);
 
-    // Add MongoDB collections
+    // Add collections
     Indiekit.addCollection("blogrollSources");
     Indiekit.addCollection("blogrollBlogs");
-    Indiekit.addCollection("blogrollItems");
+    Indiekit.addCollection("blogrollItems", [{ key: { blogId: 1 } }]);
     Indiekit.addCollection("blogrollMeta");
 
     // Store config in application for controller access
@@ -146,17 +150,10 @@ export default class BlogrollEndpoint {
     // Store database getter for controller access
     Indiekit.config.application.getBlogrollDb = () => Indiekit.database;
 
-    // Start background sync if database is available
-    if (Indiekit.config.application.mongodbUrl) {
-      this._stopGate = waitForReady(
-        () => startSync(Indiekit, this.options),
-        { label: "Blogroll" },
-      );
-    }
+    this._stopSync = startSync(Indiekit, this.options);
   }
 
   destroy() {
-    this._stopGate?.();
-    stopSync();
+    this._stopSync?.();
   }
 }

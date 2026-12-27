@@ -14,7 +14,6 @@
 - OPML export functionality
 
 **npm Package:** `@rmdes/indiekit-endpoint-blogroll`
-**Version:** 1.0.17
 **Mount Path:** `/blogrollapi` (default, configurable)
 
 ## Architecture
@@ -30,19 +29,27 @@ Sources (OPML/Microsub/FeedLand) → Blogs → Items
 
 1. **Sources** define where blogs come from (OPML URL, OPML file, Microsub channels, FeedLand)
 2. **Blogs** are individual feed subscriptions with metadata
-3. **Items** are recent posts/articles from blogs (cached for 7 days by default)
+3. **Items** are recent posts/articles from blogs (cached for 30 days by default)
 
 **Special Case: Microsub Integration**
 - Microsub-sourced blogs store REFERENCES (`microsubFeedId`) not copies
 - Items are queried from `microsub_items` collection directly (no duplication)
 - Blogroll API transparently joins data from both sources
 
-### MongoDB Schema
+### Database
+
+Use only Indiekit's Collection API (https://getindiekit.com/api/add-collection), so the plugin works on MongoDB and SQLite, and only the part the MongoDB driver shares, so it also works on 1.0.0-beta.32: no `aggregate`, `skip`, `$nin`, `$regex`, `$setOnInsert`, no `upsert` on an update, no `undefined` or `Date` in a document. `test/support/database.js` throws on all of these.
+
+`_id` is a UUID set by the plugin (`newId()`); documents written before 1.2.0 have an ObjectId. Pass any id from a request through `toId()` in `lib/storage/id.js`.
+
+Indiekit opens the database after `init()`, so `getBlogrollDb()` is called at each run, never in `init()`.
+
+### Schema
 
 **blogrollSources**
 ```javascript
 {
-  _id: ObjectId,
+  _id: String,
   type: "opml_url" | "opml_file" | "manual" | "json_feed" | "microsub" | "feedland",
   name: String,           // Display name
   url: String | null,     // For opml_url, json_feed
@@ -66,8 +73,8 @@ Sources (OPML/Microsub/FeedLand) → Blogs → Items
 **blogrollBlogs**
 ```javascript
 {
-  _id: ObjectId,
-  sourceId: ObjectId | null,  // Reference to blogrollSources
+  _id: String,
+  sourceId: String | null,  // Reference to blogrollSources
   title: String,
   description: String | null,
   feedUrl: String,            // Unique identifier
@@ -98,8 +105,8 @@ Sources (OPML/Microsub/FeedLand) → Blogs → Items
 **blogrollItems**
 ```javascript
 {
-  _id: ObjectId,
-  blogId: ObjectId,            // Reference to blogrollBlogs
+  _id: String,
+  blogId: String,              // Reference to blogrollBlogs
   uid: String,                 // Unique hash from feedUrl + itemId
   url: String,
   title: String,
@@ -136,10 +143,12 @@ Sources (OPML/Microsub/FeedLand) → Blogs → Items
 - **lib/controllers/sources.js** - CRUD for sources (OPML/Microsub)
 - **lib/controllers/blogs.js** - CRUD for blogs, manual refresh
 - **lib/controllers/api.js** - Both protected and public API endpoints
+- **lib/controllers/open-formats.js** - Public `/feed.json` and `/subscriptions.opml`
 
-### Storage (MongoDB Operations)
+### Storage
 - **lib/storage/sources.js** - Source CRUD, sync status
 - **lib/storage/blogs.js** - Blog CRUD, upsert for sync, status updates
+- **lib/storage/id.js** - Document identifiers
 - **lib/storage/items.js** - Item CRUD, transparent Microsub integration
 
 ### Sync Engine
@@ -156,17 +165,17 @@ Sources (OPML/Microsub/FeedLand) → Blogs → Items
 
 ### Plugin Options
 ```javascript
-new BlogrollEndpoint({
+"@rmdes/indiekit-endpoint-blogroll": {
   mountPath: "/blogrollapi",    // Admin UI and API base path
   syncInterval: 3600000,         // 1 hour (in milliseconds)
   maxItemsPerBlog: 50,           // Items to fetch per blog
-  maxItemAge: 7,                 // Days - older items deleted (encourages discovery)
+  maxItemAge: 30,                // Days - older items deleted (encourages discovery)
   fetchTimeout: 15000            // 15 seconds per feed fetch
-})
+}
 ```
 
 ### Environment/Deployment
-- Requires MongoDB (uses Indiekit's database connection)
+- Requires a database (any Indiekit adapter)
 - Background sync starts 15 seconds after server startup
 - Periodic sync runs at `syncInterval` (default 1 hour)
 
@@ -201,6 +210,8 @@ GET    /blogrollapi/api/microsub-status   Microsub integration status
 
 ### Public Routes (Read-Only API)
 ```
+GET    /blogrollapi/feed.json                Latest posts (JSON Feed)
+GET    /blogrollapi/subscriptions.opml       All blogs (OPML)
 GET    /blogrollapi/api/blogs                List blogs (JSON)
 GET    /blogrollapi/api/blogs/:id            Get blog with recent items (JSON)
 GET    /blogrollapi/api/items                List items across all blogs (JSON)
@@ -228,7 +239,7 @@ GET    /blogrollapi/api/opml/:category       Export category as OPML
 - Can be used BY homepage plugin through public API endpoints
 
 ### Data Dependencies
-- **Requires:** MongoDB connection via Indiekit
+- **Requires:** a database, via Indiekit
 - **Creates Collections:** `blogrollSources`, `blogrollBlogs`, `blogrollItems`, `blogrollMeta`
 - **Reads Collections:** `microsub_channels`, `microsub_feeds`, `microsub_items` (when Microsub plugin is installed)
 
@@ -252,7 +263,8 @@ GET    /blogrollapi/api/opml/:category       Export category as OPML
 - `upsertBlog()` skips blogs with `status: "deleted"`
 
 ### Item Retention
-- Items older than `maxItemAge` (default 7 days) are auto-deleted on each sync
+- Item dates are ISO strings: compare them with an ISO string, never a `Date` (nothing matches, and nothing was deleted until 1.2.0). `microsub_items` has `Date` objects
+- Items older than `maxItemAge` (default 30 days) are auto-deleted on each sync
 - This is intentional to encourage discovery of fresh content
 - Adjust `maxItemAge` for longer retention
 
@@ -276,20 +288,11 @@ GET    /blogrollapi/api/opml/:category       Export category as OPML
 
 ## Testing Notes
 
-- **No test suite configured** (manual testing only)
+- `npm test` runs `test/` and `tests/` against an in-memory Collection API
 - Test against real feeds: RSS, Atom, JSON Feed
 - Test OPML import (nested categories)
 - Test Microsub integration (requires `@rmdes/indiekit-endpoint-microsub`)
 - Test soft delete behavior (re-sync should not recreate deleted blogs)
-
-## Startup Gate
-
-This plugin uses `@rmdes/indiekit-startup-gate` to defer background tasks until the host signals readiness (after Eleventy build completes). This prevents resource contention during the build.
-
-**Deferred:** `startSync()` — hourly sync from OPML/Microsub/FeedLand sources
-**Immediate:** Routes, indexes, collection registration
-
-See workspace CLAUDE.md for the full startup-gate pattern. Any new background tasks added to this plugin MUST be wrapped in `waitForReady()`.
 
 ## Common Tasks
 
@@ -300,7 +303,7 @@ See workspace CLAUDE.md for the full startup-gate pattern. Any new background ta
 4. Update source form UI
 
 ### Change Item Retention Period
-- Modify `maxItemAge` plugin option (default 7 days)
+- Modify `maxItemAge` plugin option (default 30 days)
 - Items older than this are deleted on each sync
 
 ### Debug Sync Issues
