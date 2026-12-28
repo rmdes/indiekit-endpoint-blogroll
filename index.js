@@ -137,6 +137,10 @@ export default class BlogrollEndpoint {
   init(Indiekit) {
     Indiekit.addEndpoint(this);
 
+    // Indiekit sets this at each request, but background work can start before
+    // the first one
+    Indiekit.config.application.collections = Indiekit.collections;
+
     // Add collections
     Indiekit.addCollection("blogrollSources");
     Indiekit.addCollection("blogrollBlogs");
