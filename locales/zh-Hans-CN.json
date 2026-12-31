@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "同步仍在进行。请一分钟后重新加载此页面查看结果。",
+      "running": "正在同步",
+      "blogs_failed": "有 {{count}} 个博客无法读取：请查看下面的错误。",
+      "sources_failed": "有 {{count}} 个来源无法读取。",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "OPML 源",
       "interval": "每 {{minutes}} 分钟",
       "lastSync": "最后同步",
-      "deleteConfirm": "删除此 OPML 源?从中导入的博客将保留。",
+      "deleteConfirm": "删除此来源、它带来的博客及其文章？其他来源中也有的博客会在下次同步时恢复。",
       "created": "OPML 源创建成功。",
       "created_synced": "OPML 源创建并同步成功。",
       "created_sync_failed": "OPML 源已创建,但同步失败:{{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "筛选博客",
+      "searchLabel": "按名称或地址搜索",
+      "search": "搜索",
+      "none": "没有匹配的博客。",
+      "fromMicrosub": "文章来自 Microsub",
+      "noReason": "上次检查失败，未记录原因。",
       "title": "博客",
       "manage": "管理博客",
       "add": "添加博客",

@@ -124,10 +124,46 @@
 
 /* Filters */
 .blogroll-filters {
-  align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-s);
+  gap: var(--space-2xs);
+  list-style: none;
+  margin-block: var(--space-m) var(--space-s);
+  padding: 0;
+}
+
+.blogroll-filters a {
+  border: 1px solid var(--color-outline, #ddd);
+  border-radius: 2rem;
+  display: block;
+  padding: 0.35rem 0.75rem;
+  text-decoration: none;
+}
+
+.blogroll-filters a[aria-current] {
+  background: var(--color-primary, #0040ff);
+  border-color: transparent;
+  color: var(--color-on-primary, #fff);
+  font-weight: 600;
+}
+
+.blogroll-search {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+  margin-block-end: var(--space-m);
+}
+
+.blogroll-search label {
+  display: block;
+  font-size: 0.85em;
+}
+
+.blogroll-search .input,
+.blogroll-search .select {
+  inline-size: 18rem;
+  max-inline-size: 100%;
 }
 
 /* Form fields */

@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "सिंक अभी चल रहा है। परिणाम देखने के लिए एक मिनट बाद यह पेज फिर से लोड करें।",
+      "running": "अभी सिंक हो रहा है",
+      "blogs_failed": "{{count}} ब्लॉग पढ़े नहीं जा सके: नीचे त्रुटियाँ देखें।",
+      "sources_failed": "{{count}} स्रोत पढ़े नहीं जा सके।",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "OPML स्रोत",
       "interval": "हर {{minutes}} मिनट",
       "lastSync": "अंतिम बार सिंक किया गया",
-      "deleteConfirm": "इस OPML स्रोत को हटाएं? इससे इम्पोर्ट किए गए ब्लॉग बने रहेंगे।",
+      "deleteConfirm": "यह स्रोत, इससे आए ब्लॉग और उनकी पोस्ट हटाएं? जो ब्लॉग किसी दूसरे स्रोत में भी है, वह अगले सिंक पर वापस आ जाएगा।",
       "created": "OPML स्रोत सफलतापूर्वक बनाया गया।",
       "created_synced": "OPML स्रोत सफलतापूर्वक बनाया और सिंक किया गया।",
       "created_sync_failed": "OPML स्रोत बनाया गया, लेकिन सिंक विफल रहा: {{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "ब्लॉग फ़िल्टर करें",
+      "searchLabel": "नाम या पते से खोजें",
+      "search": "खोजें",
+      "none": "कोई ब्लॉग मेल नहीं खाता।",
+      "fromMicrosub": "पोस्ट Microsub से आती हैं",
+      "noReason": "पिछली जाँच विफल रही और कोई कारण दर्ज नहीं हुआ।",
       "title": "ब्लॉग",
       "manage": "ब्लॉग प्रबंधित करें",
       "add": "ब्लॉग जोड़ें",

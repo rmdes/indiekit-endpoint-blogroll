@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "Die Synchronisierung läuft noch. Lade diese Seite in einer Minute neu, um das Ergebnis zu sehen.",
+      "running": "Wird gerade synchronisiert",
+      "blogs_failed": "{{count}} Blogs konnten nicht gelesen werden: siehe die Fehler unten.",
+      "sources_failed": "{{count}} Quellen konnten nicht gelesen werden.",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "OPML-Quellen",
       "interval": "Alle {{minutes}} Min.",
       "lastSync": "Zuletzt synchronisiert",
-      "deleteConfirm": "Diese OPML-Quelle löschen? Importierte Blogs bleiben erhalten.",
+      "deleteConfirm": "Diese Quelle, ihre Blogs und deren Beiträge löschen? Ein Blog, den auch eine andere Quelle enthält, kommt bei der nächsten Synchronisierung zurück.",
       "created": "OPML-Quelle erfolgreich erstellt.",
       "created_synced": "OPML-Quelle erfolgreich erstellt und synchronisiert.",
       "created_sync_failed": "OPML-Quelle erstellt, aber Synchronisation fehlgeschlagen: {{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "Blogs filtern",
+      "searchLabel": "Nach Name oder Adresse suchen",
+      "search": "Suchen",
+      "none": "Keine passenden Blogs.",
+      "fromMicrosub": "Beiträge kommen aus Microsub",
+      "noReason": "Die letzte Prüfung ist fehlgeschlagen, ein Grund wurde nicht gespeichert.",
       "title": "Blogs",
       "manage": "Blogs verwalten",
       "add": "Blog hinzufügen",

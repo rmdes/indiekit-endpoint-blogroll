@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "A sincronização ainda está a decorrer. Recarregue esta página dentro de um minuto para ver o resultado.",
+      "running": "A sincronizar",
+      "blogs_failed": "Não foi possível ler {{count}} blogues: veja os erros abaixo.",
+      "sources_failed": "Não foi possível ler {{count}} fontes.",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "Fontes OPML",
       "interval": "A cada {{minutes}} min",
       "lastSync": "Última sincronização",
-      "deleteConfirm": "Eliminar esta fonte OPML? Os blogues importados permanecerão.",
+      "deleteConfirm": "Eliminar esta fonte, os blogues que trouxe e os respetivos artigos? Um blogue que também esteja noutra fonte volta na próxima sincronização.",
       "created": "Fonte OPML criada com sucesso.",
       "created_synced": "Fonte OPML criada e sincronizada com sucesso.",
       "created_sync_failed": "Fonte OPML criada, mas a sincronização falhou: {{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "Filtrar blogues",
+      "searchLabel": "Pesquisar por nome ou endereço",
+      "search": "Pesquisar",
+      "none": "Nenhum blogue corresponde.",
+      "fromMicrosub": "Os artigos vêm do Microsub",
+      "noReason": "A última verificação falhou e o motivo não foi guardado.",
       "title": "Blogues",
       "manage": "Gerir blogues",
       "add": "Adicionar blogue",
