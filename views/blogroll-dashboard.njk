@@ -21,7 +21,7 @@
       </div>
       <div class="blogroll-stat">
         <dt>{{ __("blogroll.stats.lastSync") }}</dt>
-        <dd>{% if syncStatus.lastSync %}{{ syncStatus.lastSync | date("PPpp") }}{% else %}{{ __("blogroll.never") }}{% endif %}</dd>
+        <dd>{% if syncStatus.isRunning %}{{ __("blogroll.syncResult.running") }}{% elif syncStatus.lastSync %}{{ syncStatus.lastSync | date("PPpp") }}{% else %}{{ __("blogroll.never") }}{% endif %}</dd>
       </div>
     </dl>
     <div class="blogroll-actions">
@@ -35,7 +35,7 @@
       <form method="post" action="{{ baseUrl }}/sync" style="display: inline;">
         {{ button({ type: "submit", text: __("blogroll.actions.syncNow") }) }}
       </form>
-      <form method="post" action="{{ baseUrl }}/clear-resync" style="display: inline;" onsubmit="return confirm('{{ __("blogroll.actions.clearConfirm") }}');">
+      <form method="post" action="{{ baseUrl }}/clear-resync" style="display: inline;" data-confirm="{{ __("blogroll.actions.clearConfirm") }}" onsubmit="return confirm(this.dataset.confirm)">
         {{ button({ type: "submit", text: __("blogroll.actions.clearResync"), classes: "button--secondary" }) }}
       </form>
     </div>
@@ -48,7 +48,7 @@
       <li class="blogroll-list__item blogroll-list__item--compact">
         <div>
           <span class="blogroll-item__title">{{ blog.title }}</span>
-          <span class="blogroll-item__error">{{ blog.lastError }}</span>
+          <span class="blogroll-item__error">{{ blog.lastError or __("blogroll.blogs.noReason") }}</span>
         </div>
         {{ button({ href: baseUrl + "/blogs/" + blog._id, text: __("blogroll.edit"), classes: "button--small button--secondary" }) }}
       </li>

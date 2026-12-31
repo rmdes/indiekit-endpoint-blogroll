@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "Sinkronisasi masih berjalan. Muat ulang halaman ini dalam satu menit untuk melihat hasilnya.",
+      "running": "Sedang menyinkronkan",
+      "blogs_failed": "{{count}} blog tidak dapat dibaca: lihat kesalahan di bawah.",
+      "sources_failed": "{{count}} sumber tidak dapat dibaca.",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "Sumber OPML",
       "interval": "Setiap {{minutes}} mnt",
       "lastSync": "Terakhir disinkronkan",
-      "deleteConfirm": "Hapus sumber OPML ini? Blog yang diimpor darinya akan tetap ada.",
+      "deleteConfirm": "Hapus sumber ini, blog yang dibawanya, dan pos-posnya? Blog yang juga ada di sumber lain akan kembali pada sinkronisasi berikutnya.",
       "created": "Sumber OPML berhasil dibuat.",
       "created_synced": "Sumber OPML berhasil dibuat dan disinkronkan.",
       "created_sync_failed": "Sumber OPML dibuat, tetapi sinkronisasi gagal: {{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "Filter blog",
+      "searchLabel": "Cari berdasarkan nama atau alamat",
+      "search": "Cari",
+      "none": "Tidak ada blog yang cocok.",
+      "fromMicrosub": "Pos berasal dari Microsub",
+      "noReason": "Pemeriksaan terakhir gagal dan alasannya tidak tercatat.",
       "title": "Blog",
       "manage": "Kelola Blog",
       "add": "Tambah Blog",

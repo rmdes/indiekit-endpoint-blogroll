@@ -58,8 +58,8 @@ Navigate to `/blogrollapi` in your Indiekit instance to access:
 
 - **Dashboard:** View sync status, blog counts, recent activity
 - **Sources:** Manage OPML and Microsub sources
-- **Blogs:** Add/edit/delete individual blogs, refresh feeds
-- **Manual Sync:** Trigger immediate sync or clear and resync
+- **Blogs:** Find any blog by name, address, category or status, see why its last check failed, and add, edit, refresh or delete it
+- **Manual Sync:** Trigger immediate sync or clear and resync. It says how many blogs could not be read; a sync that takes longer than 20 seconds goes on in the background
 
 ### Source Types
 
@@ -67,6 +67,8 @@ Navigate to `/blogrollapi` in your Indiekit instance to access:
 2. **OPML File:** Paste OPML XML directly into the form
 3. **Microsub:** Import subscriptions from your Microsub channels
 4. **Manual:** Add individual blog feeds one at a time
+
+A blog that several sources have is listed once. The first source that brought it keeps it up to date, and a blog you added yourself stays as it is. In an OPML file with folders inside folders, the innermost folder is the category. Deleting a source deletes the blogs it brought.
 
 ## Data
 

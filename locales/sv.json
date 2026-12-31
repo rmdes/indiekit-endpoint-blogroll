@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "Synkroniseringen pågår fortfarande. Ladda om sidan om en minut för att se resultatet.",
+      "running": "Synkroniserar nu",
+      "blogs_failed": "{{count}} bloggar kunde inte läsas: se felen nedan.",
+      "sources_failed": "{{count}} källor kunde inte läsas.",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "OPML-källor",
       "interval": "Varje {{minutes}} min",
       "lastSync": "Senast synkroniserad",
-      "deleteConfirm": "Ta bort denna OPML-källa? Bloggar importerade från den kommer att finnas kvar.",
+      "deleteConfirm": "Ta bort den här källan, dess bloggar och deras inlägg? En blogg som även finns i en annan källa kommer tillbaka vid nästa synkronisering.",
       "created": "OPML-källa skapad.",
       "created_synced": "OPML-källa skapad och synkroniserad.",
       "created_sync_failed": "OPML-källa skapad, men synkronisering misslyckades: {{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "Filtrera bloggar",
+      "searchLabel": "Sök på namn eller adress",
+      "search": "Sök",
+      "none": "Inga bloggar matchar.",
+      "fromMicrosub": "Inläggen kommer från Microsub",
+      "noReason": "Den senaste kontrollen misslyckades och ingen orsak sparades.",
       "title": "Bloggar",
       "manage": "Hantera bloggar",
       "add": "Lägg till blogg",

@@ -1,31 +1,42 @@
 {% extends "layouts/blogroll.njk" %}
 
 {% block blogroll %}
-  <div class="blogroll-filters">
-    <form method="get" action="{{ baseUrl }}/blogs" style="display: flex; gap: var(--space-s); flex-wrap: wrap; align-items: center;">
-      <select name="category" class="select" onchange="this.form.submit()">
-        <option value="">{{ __("blogroll.blogs.allCategories") }}</option>
-        {% for cat in categories %}
-        <option value="{{ cat }}" {% if filterCategory == cat %}selected{% endif %}>{{ cat }}</option>
-        {% endfor %}
-      </select>
-      <select name="status" class="select" onchange="this.form.submit()">
-        <option value="">{{ __("blogroll.blogs.allStatuses") }}</option>
-        <option value="active" {% if filterStatus == 'active' %}selected{% endif %}>{{ __("blogroll.blogs.statusActive") }}</option>
-        <option value="error" {% if filterStatus == 'error' %}selected{% endif %}>{{ __("blogroll.blogs.statusError") }}</option>
-        <option value="pending" {% if filterStatus == 'pending' %}selected{% endif %}>{{ __("blogroll.blogs.statusPending") }}</option>
-      </select>
-      {% if filterCategory or filterStatus %}
-      {{ button({ href: baseUrl + "/blogs", text: __("blogroll.blogs.clearFilters"), classes: "button--small button--secondary" }) }}
-      {% endif %}
-    </form>
-  </div>
-
   <div class="blogroll-actions">
     {{ button({ href: baseUrl + "/blogs/new", text: __("blogroll.blogs.add") }) }}
   </div>
 
-  {% if blogs.length > 0 %}
+  {% if total > 0 %}
+  <nav aria-label="{{ __("blogroll.blogs.filter") }}">
+    <ul class="blogroll-filters">
+      {% for filter in filters %}
+      <li><a href="{{ filter.href }}"{% if filter.current %} aria-current="true"{% endif %}>
+        {%- if filter.name == "all" %}{{ __("blogroll.blogs.allStatuses") }}
+        {%- elif filter.name == "active" %}{{ __("blogroll.blogs.statusActive") }}
+        {%- elif filter.name == "error" %}{{ __("blogroll.blogs.statusError") }}
+        {%- elif filter.name == "pending" %}{{ __("blogroll.blogs.statusPending") }}
+        {%- else %}{{ __("blogroll.blogs.hidden") }}{% endif %} ({{ filter.count }})</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <form class="blogroll-search" method="get" role="search">
+    {% if status != "all" %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <div>
+      <label for="blogroll-q">{{ __("blogroll.blogs.searchLabel") }}</label>
+      <input class="input" id="blogroll-q" name="q" type="search" value="{{ q }}" autocomplete="off">
+    </div>
+    <div>
+      <label for="blogroll-category">{{ __("blogroll.blogs.form.category") }}</label>
+      <select class="select" id="blogroll-category" name="category">
+        <option value="">{{ __("blogroll.blogs.allCategories") }}</option>
+        {% for each in categories %}
+        <option value="{{ each }}"{% if each == category %} selected{% endif %}>{{ each }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {{ button({ type: "submit", classes: "button--secondary", text: __("blogroll.blogs.search") }) }}
+    {% if q or category or status != "all" %}<a href="{{ baseUrl }}/blogs">{{ __("blogroll.blogs.clearFilters") }}</a>{% endif %}
+  </form>
+  {% if blogs.length == 0 %}<p>{{ __("blogroll.blogs.none") }}</p>{% endif %}
   <ul class="blogroll-list">
     {% for blog in blogs %}
     <li class="blogroll-list__item {% if blog.pinned %}blogroll-list__item--pinned{% endif %} {% if blog.hidden %}blogroll-list__item--hidden{% endif %}">
@@ -42,7 +53,11 @@
           {% if blog.category %}
           <span>{{ blog.category }}</span>
           {% endif %}
+          {% if blog.skipItemFetch %}
+          <span>· {{ __("blogroll.blogs.fromMicrosub") }}</span>
+          {% else %}
           <span>· {{ blog.itemCount or 0 }} items</span>
+          {% endif %}
           {% if blog.pinned %}
           <span>· {{ __("blogroll.blogs.pinned") }}</span>
           {% endif %}
@@ -51,19 +66,21 @@
           {% endif %}
         </p>
         <p class="blogroll-item__url">{{ blog.feedUrl }}</p>
-        {% if blog.lastError %}
-        <p class="blogroll-item__error">{{ blog.lastError }}</p>
+        {% if blog.status == "error" %}
+        <p class="blogroll-item__error">{{ blog.lastError or __("blogroll.blogs.noReason") }}</p>
         {% endif %}
       </div>
       <div class="blogroll-item__actions">
+        {% if not blog.skipItemFetch %}
         <form method="post" action="{{ baseUrl }}/blogs/{{ blog._id }}/refresh" style="display: inline;">
           <button type="submit" class="button button--small button--secondary">
             {{ icon("syndicate") }} {{ __("blogroll.refresh") }}
           </button>
         </form>
+        {% endif %}
         {{ button({ href: baseUrl + "/blogs/" + blog._id, text: __("blogroll.edit"), classes: "button--small button--secondary" }) }}
-        <form method="post" action="{{ baseUrl }}/blogs/{{ blog._id }}/delete" style="display: inline;" onsubmit="return confirm('{{ __("blogroll.blogs.deleteConfirm") }}');">
-          <button type="submit" class="button button--small button--warning">
+        <form method="post" action="{{ baseUrl }}/blogs/{{ blog._id }}/delete" style="display: inline;" data-confirm="{{ __("blogroll.blogs.deleteConfirm") }}" onsubmit="return confirm(this.dataset.confirm)">
+          <button type="submit" class="button button--small button--warning" aria-label="{{ blog.title }}: {{ __("blogroll.blogs.deleteConfirm") }}">
             {{ icon("delete") }}
           </button>
         </form>
@@ -71,6 +88,7 @@
     </li>
     {% endfor %}
   </ul>
+  {{ pagination(pages) }}
   {% else %}
   <div class="blogroll-empty">
     {{ prose({ text: __("blogroll.blogs.empty") }) }}

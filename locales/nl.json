@@ -27,6 +27,10 @@
     },
 
     "syncResult": {
+      "ongoing": "De synchronisatie loopt nog. Laad deze pagina over een minuut opnieuw om het resultaat te zien.",
+      "running": "Wordt gesynchroniseerd",
+      "blogs_failed": "{{count}} blogs konden niet worden gelezen: zie de fouten hieronder.",
+      "sources_failed": "{{count}} bronnen konden niet worden gelezen.",
       "success": "Synced {{blogs}} blogs, added {{items}} items.",
       "error": "Sync failed: {{error}}",
       "already_running": "A sync is already in progress.",
@@ -50,7 +54,7 @@
       "recent": "OPML-bronnen",
       "interval": "Elke {{minutes}} min",
       "lastSync": "Laatst gesynchroniseerd",
-      "deleteConfirm": "Deze OPML-bron verwijderen? Geïmporteerde blogs blijven behouden.",
+      "deleteConfirm": "Deze bron, de blogs eruit en hun berichten verwijderen? Een blog die ook in een andere bron staat, komt bij de volgende synchronisatie terug.",
       "created": "OPML-bron succesvol aangemaakt.",
       "created_synced": "OPML-bron succesvol aangemaakt en gesynchroniseerd.",
       "created_sync_failed": "OPML-bron aangemaakt, maar synchronisatie mislukt: {{error}}",
@@ -84,6 +88,12 @@
     },
 
     "blogs": {
+      "filter": "Blogs filteren",
+      "searchLabel": "Zoeken op naam of adres",
+      "search": "Zoeken",
+      "none": "Geen blogs gevonden.",
+      "fromMicrosub": "Berichten komen uit Microsub",
+      "noReason": "De laatste controle is mislukt en er is geen reden bewaard.",
       "title": "Blogs",
       "manage": "Blogs beheren",
       "add": "Blog toevoegen",

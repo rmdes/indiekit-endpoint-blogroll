@@ -34,8 +34,8 @@
           </button>
         </form>
         {{ button({ href: baseUrl + "/sources/" + source._id, text: __("blogroll.edit"), classes: "button--small button--secondary" }) }}
-        <form method="post" action="{{ baseUrl }}/sources/{{ source._id }}/delete" style="display: inline;" onsubmit="return confirm('{{ __("blogroll.sources.deleteConfirm") }}');">
-          <button type="submit" class="button button--small button--warning">
+        <form method="post" action="{{ baseUrl }}/sources/{{ source._id }}/delete" style="display: inline;" data-confirm="{{ __("blogroll.sources.deleteConfirm") }}" onsubmit="return confirm(this.dataset.confirm)">
+          <button type="submit" class="button button--small button--warning" aria-label="{{ source.name }}: {{ __("blogroll.sources.deleteConfirm") }}">
             {{ icon("delete") }}
           </button>
         </form>
